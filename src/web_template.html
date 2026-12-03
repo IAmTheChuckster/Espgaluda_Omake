@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Espgaluda Arrange Plus Patcher</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Saira+Condensed:wght@600;700&display=swap">
+<style>
+/* Layout: one narrow column - header, three numbered steps (load, check, download), footer. */
+:root {
+  --bg: #f6f1f3; --surface: #ffffff; --sunken: #efe7ea; --fg: #22161b; --muted: #6e5b63;
+  --border: #e2d5da; --accent: #a3123c; --accent-fg: #ffffff; --accent-soft: #f7e3ea;
+  --ok: #1d7446; --ok-soft: #e1f1e7; --warn: #985600; --warn-soft: #f8ecd9; --err: #b3261e; --err-soft: #f9e2df;
+  --display: "Saira Condensed", "Arial Narrow", sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #130c0f; --surface: #1c1317; --sunken: #241a1e; --fg: #f3e8ec; --muted: #b19aa3;
+  --border: #3a2a31; --accent: #ff5c86; --accent-fg: #1a0a10; --accent-soft: #3a1622;
+  --ok: #5ccf8d; --ok-soft: #12301f; --warn: #f0b35a; --warn-soft: #3a2a10; --err: #ff8a80; --err-soft: #3d1614;
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #130c0f; --surface: #1c1317; --sunken: #241a1e; --fg: #f3e8ec; --muted: #b19aa3;
+  --border: #3a2a31; --accent: #ff5c86; --accent-fg: #1a0a10; --accent-soft: #3a1622;
+  --ok: #5ccf8d; --ok-soft: #12301f; --warn: #f0b35a; --warn-soft: #3a2a10; --err: #ff8a80; --err-soft: #3d1614;
+  color-scheme: dark; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 var(--body); }
+.wrap { max-width: 860px; margin: 0 auto; padding: 32px 16px 48px; display: flex; flex-direction: column; gap: 20px; }
+header { display: flex; flex-direction: column; gap: 6px; }
+.eyebrow { font: 500 12px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font: 700 clamp(34px, 7vw, 52px)/1 var(--display); letter-spacing: .01em; margin: 0; text-wrap: balance; }
+.privacy { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); flex: none; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.card h2 { display: flex; align-items: baseline; gap: 12px; margin: 0; font: 700 22px/1.1 var(--display); text-transform: uppercase; letter-spacing: .03em; }
+.card h2 .n { font: 700 34px/1 var(--display); color: var(--accent); }
+.drop { position: relative; border: 2px dashed var(--border); border-radius: 10px; background: var(--sunken); padding: 28px 16px; text-align: center; cursor: pointer; transition: border-color .15s, background .15s; }
+.drop:hover, .drop.over, .drop:focus-within { border-color: var(--accent); background: var(--accent-soft); }
+.drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+.drop strong { font-weight: 600; }
+.drop .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+.loaded { font: 13px/1.5 var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+.tablebox { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; font: 500 11px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 6px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+td { padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+tr:last-child td { border-bottom: none; }
+td.mono, .mono { font-family: var(--mono); font-size: 13px; font-variant-numeric: tabular-nums; }
+td .role { display: block; color: var(--muted); font-size: 12px; }
+.pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font: 500 12px/1.6 var(--mono); white-space: nowrap; background: var(--sunken); color: var(--muted); }
+.pill.ok { background: var(--ok-soft); color: var(--ok); }
+.pill.warn { background: var(--warn-soft); color: var(--warn); }
+.pill.err { background: var(--err-soft); color: var(--err); }
+.msg { margin: 0; font-size: 14px; }
+.msg.err { color: var(--err); } .msg.ok { color: var(--ok); }
+.progress { height: 6px; border-radius: 3px; background: var(--sunken); overflow: hidden; }
+.progress > div { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+.buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+button { font: 600 14px/1 var(--body); padding: 11px 16px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-fg); cursor: pointer; }
+button.secondary { background: transparent; color: var(--accent); font-family: var(--mono); font-weight: 500; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+button:focus-visible, .drop:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.hint { color: var(--muted); font-size: 13px; margin: 0; }
+footer { color: var(--muted); font-size: 13px; text-align: center; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow" id="eyebrow">Espgaluda · IGS PGM</div>
+    <h1>Espgaluda Arrange Plus Patcher</h1>
+    <div class="privacy"><span class="dot"></span>Everything runs in your browser. Your ROMs are never uploaded.</div>
+  </header>
+  <section class="card">
+    <h2><span class="n">1</span>Load your romset</h2>
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept=".zip">
+      <strong>Drop espgal.zip here, or click to choose.</strong>
+      <div class="sub">Espgaluda (2003/10/15 Master Ver).</div>
+    </label>
+    <div class="loaded" id="loaded">No files loaded.</div>
+  </section>
+  <section class="card">
+    <h2><span class="n">2</span>Check files</h2>
+    <div class="tablebox"><table>
+      <thead><tr><th>File</th><th>Size</th><th>Expected CRC32</th><th>Found CRC32</th><th>Status</th></tr></thead>
+      <tbody id="inrows"></tbody>
+    </table></div>
+    <p class="msg" id="checkmsg"></p>
+  </section>
+  <section class="card">
+    <h2><span class="n">3</span>Download patched files</h2>
+    <div class="progress" aria-hidden="true"><div id="bar"></div></div>
+    <div class="tablebox"><table>
+      <thead><tr><th>File</th><th>Expected CRC32</th><th>Built CRC32</th><th>Status</th></tr></thead>
+      <tbody><tr><td class="mono">espgaluda_v100.u38<span class="role">Patched program ROM: warning screen text and footer</span></td><td class="mono" id="expcrc">—</td><td class="mono" id="outcrc">—</td><td><span class="pill" id="outstatus">Waiting</span></td></tr></tbody>
+    </table></div>
+    <p class="hint">This is the only file whose contents change. The others are copied unchanged; t01s.u18 is renamed to pgm_t01s.rom and the BIOS files move to the top level of the zip.</p>
+    <div class="buttons">
+      <button id="btnSet" disabled>Download espgalarplus.zip</button>
+      <button id="btnMra" disabled>Espgaluda.mra</button>
+    </div>
+    <p class="hint">For MiSTer, put espgalarplus.zip in your games folder and the .mra in _Arcade. For MAME, rename a copy of the zip to espgal.zip (keep your original) and expect a CRC warning for the program ROM.</p>
+    <p class="msg" id="dlmsg"></p>
+  </section>
+  <footer>No ROM data is included in this page. It patches the dump you supply.</footer>
+</div>
+<script id="core">
+/*CONFIG*/
+const T = new Uint32Array(256).map((_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+const crc32 = (u) => { let c = ~0; for (const b of u) c = T[(c ^ b) & 255] ^ (c >>> 8); return ~c >>> 0; };
+const enc = new TextEncoder();
+
+async function readZip(u) {
+  const v = new DataView(u.buffer);
+  let e = u.length - 22;
+  while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error("not a zip file");
+  const out = {};
+  for (let i = 0, p = v.getUint32(e + 16, true); i < v.getUint16(e + 10, true); i++) {
+    const method = v.getUint16(p + 10, true), size = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true);
+    const local = v.getUint32(p + 42, true), name = new TextDecoder().decode(u.subarray(p + 46, p + 46 + nl));
+    const start = local + 30 + v.getUint16(local + 26, true) + v.getUint16(local + 28, true);
+    out[name] = { method, data: u.subarray(start, start + size) };
+    p += 46 + nl + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+  }
+  return out;
+}
+async function inflate(f) {
+  if (f.method === 0) return f.data;
+  if (f.method !== 8) throw new Error("unsupported zip compression");
+  return new Uint8Array(await new Response(new Blob([f.data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+}
+function patchProg(raw) {
+  const out = raw.slice();
+  const lines = C.LINES.map((s) => s ? "  " + s : "").concat(" ".repeat(7) + C.DATE.replaceAll(".", "/") + " B" + C.BUILD);
+  lines.forEach((text, n) => {
+    const a = enc.encode(C.OLD[n].padEnd(C.WIDTH)), b = enc.encode(text.padEnd(C.WIDTH));
+    for (let i = 0; i < C.WIDTH; i++) {
+      const at = (C.TEXT_AT + n * C.STRIDE + i) ^ 1;
+      out[at] ^= a[i] ^ b[i];
+    }
+  });
+  return out;
+}
+// Stored (uncompressed) zip with a fixed timestamp, same bytes as patch.py
+function writeZip(parts) {
+  const le = (...f) => { const a = []; for (const [n, s] of f) for (let i = 0; i < s; i++) a.push((n >>> (8 * i)) & 255); return new Uint8Array(a); };
+  const body = [], dir = []; let off = 0, dlen = 0;
+  const time = (23 << 11) | (32 << 5), date = (16 << 9) | (12 << 5) | 24;
+  for (const [name, data] of parts) {
+    const nm = enc.encode(name), c = crc32(data);
+    const common = [[20, 2], [0, 2], [0, 2], [time, 2], [date, 2], [c, 4], [data.length, 4], [data.length, 4], [nm.length, 2], [0, 2]];
+    body.push(le([0x04034b50, 4], ...common), nm, data);
+    dir.push(le([0x02014b50, 4], [20, 2], ...common, [0, 2], [0, 2], [0, 2], [0x01800000, 4], [off, 4]), nm);
+    off += 30 + nm.length + data.length; dlen += 46 + nm.length;
+  }
+  return new Blob([...body, ...dir, le([0x06054b50, 4], [0, 2], [0, 2], [parts.length, 2], [parts.length, 2], [dlen, 4], [off, 4], [0, 2])]);
+}
+async function build(bytes, report = () => {}) {
+  const zip = await readZip(bytes), parts = [];
+  for (const [out, src, size, crc] of C.FILES) {
+    if (!zip[src]) throw new Error("missing " + src);
+    const data = await inflate(zip[src]);
+    report(src, data.length, crc32(data).toString(16).padStart(8, "0"));
+    if (data.length !== size || crc32(data).toString(16).padStart(8, "0") !== crc) throw new Error(src + ": wrong size or CRC");
+    const made = out === C.PROG ? patchProg(data) : data;
+    if (out === C.PROG && crc32(made).toString(16).padStart(8, "0") !== C.PROGCRC) throw new Error("patched program CRC does not match this build");
+    parts.push([out, made]);
+  }
+  return writeZip(parts);
+}
+if (typeof document !== "undefined") {
+  const $ = (id) => document.getElementById(id);
+  const bar = (v) => { $("bar").style.width = v * 100 + "%"; };
+  const pill = (cls, text) => `<span class="pill ${cls}">${text}</span>`;
+  const size = (n) => n >= 1048576 ? n / 1048576 + " MB" : n / 1024 + " KB";
+  const save = (name, blob) => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); };
+  let result = null, run = 0;
+  function rows(found, failed) {
+    $("inrows").innerHTML = C.FILES.map(([, src, n, crc]) => {
+      const f = found[src];
+      const status = !f ? (failed ? pill("err", "Not checked") : pill("", "Waiting")) : f.size === n && f.crc === crc ? pill("ok", "OK") : pill("err", f.size !== n ? "Wrong size" : "Wrong CRC");
+      return `<tr><td class="mono">${src}</td><td class="mono">${size(n)}</td><td class="mono">${crc}</td><td class="mono">${f ? f.crc : "—"}</td><td>${status}</td></tr>`;
+    }).join("");
+  }
+  const msg = (cls, text) => { $("checkmsg").className = "msg " + cls; $("checkmsg").textContent = text; };
+  async function load(file) {
+    const out = (crc, cls, text) => { $("outcrc").textContent = crc; $("outstatus").className = "pill " + cls; $("outstatus").textContent = text; };
+    out("—", "", "Waiting");
+    const mine = ++run, found = {};
+    result = null; $("btnSet").disabled = $("btnMra").disabled = true; rows(found); bar(0.2);
+    $("loaded").textContent = file.name + " (" + (file.size / 1048576).toFixed(1) + " MB)";
+    msg("", "Checking and patching...");
+    try {
+      const blob = await build(new Uint8Array(await file.arrayBuffer()), (src, n, crc) => { if (mine === run) { found[src] = { size: n, crc }; rows(found); } });
+      if (mine !== run) return;
+      out(C.PROGCRC, "ok", "Patched"); result = blob; $("btnSet").disabled = $("btnMra").disabled = false; bar(1); msg("ok", "Original files found and patched.");
+    } catch (e) {
+      if (mine !== run) return;
+      rows(found, true); out("—", "err", "Not built"); bar(0); msg("err", "Error: " + e.message);
+    }
+  }
+  $("eyebrow").textContent += " · build " + C.DATE.replaceAll(".", "/") + " B" + C.BUILD;
+  rows({});
+  $("expcrc").textContent = C.PROGCRC;
+  $("btnSet").onclick = () => save("espgalarplus.zip", result);
+  $("btnMra").onclick = () => save("Espgaluda.mra", new Blob([C.MRA], { type: "application/xml" }));
+  const drop = $("drop");
+  $("file").onchange = (e) => e.target.files.length && load(e.target.files[0]);
+  ["dragenter", "dragover"].forEach((n) => drop.addEventListener(n, (e) => { e.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave", "drop"].forEach((n) => drop.addEventListener(n, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
+  drop.addEventListener("drop", (e) => e.dataTransfer.files.length && load(e.dataTransfer.files[0]));
+}
+</script>
+</body>
+</html>

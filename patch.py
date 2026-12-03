@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""Espgaluda Arrange Plus patcher.  python patch.py [--write-web]
+
+Reads roms/espgal.zip, writes espgalarplus.zip. --write-web first stamps today's
+date into the MRA and regenerates index.html from src/web_template.html.
+"""
+import datetime, json, re, sys, zipfile, zlib
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent if HERE.name == "src" else HERE
+MRA = ROOT / "mister" / "Espgaluda.mra"
+SOURCE = ROOT / "roms" / "espgal.zip"
+OUTPUT = ROOT / "work" / "espgalarplus.zip"
+BUILD = 1
+PROG = "espgaluda_v100.u38"
+TEXT_AT, STRIDE, WIDTH = 0x13D1CA, 32, 28  # 14 warning screen lines (file and CPU address)
+LINES = [
+    "THIS PROJECT IS", "UNOFFICIAL AND IS NOT", "AFFILIATED WITH,", "ENDORSED BY, OR",
+    "AUTHORIZED BY CAVE. ALL", "RIGHTS TO THE ORIGINAL", "GAME AND ITS ASSOCIATED",
+    "INTELLECTUAL PROPERTY", "REMAIN WITH THEIR", "RESPECTIVE RIGHTS", "HOLDERS.", "", "",
+]
+# Original lines, needed to turn old encrypted bytes into new ones
+OLD = [
+    "  THIS GAME IS FOR USE IN", "           JAPAN", "  ONLY. SALES, EXPORT, OR",
+    "  OPERATION OUTSIDE THIS", "  COUNTRY MAY BE CONSTRUED", "  AS COPYRIGHT AND",
+    "  TRADEMARK INFRINGEMENT.", "  VIOLATORS ARE SUBJECT TO", "  SEVERE PENALTIES AND",
+    "  WILL BE PROSECUTED TO", "  THE FULL EXTENT OF THE", "  LAW.", "",
+    "    2003/10/15 MASTER VER",
+]
+FILES = [["pgm_p02s.u20", "espgalbl/pgm_p02s.u20", 131072, "78c15fa2"], ["pgm_t01s.rom", "t01s.u18", 2097152, "1a7123a0"], ["pgm_m01s.rom", "espgalbl/pgm_m01s.rom", 2097152, "45ae7159"], ["espgaluda_v100.u38", "espgaluda_v100.u38", 2097152, "08ecec34"], ["cave_t04801w064.u19", "cave_t04801w064.u19", 8388608, "6021c79e"], ["cave_w04801b032.u17", "cave_w04801b032.u17", 4194304, "60298536"], ["cave_a04801w064.u7", "cave_a04801w064.u7", 8388608, "26dd4932"], ["cave_a04802w064.u8", "cave_a04802w064.u8", 8388608, "0e6bf7a9"], ["cave_b04801w064.u1", "cave_b04801w064.u1", 8388608, "98dce13a"]]
+
+
+def patch_prog(raw, date):
+    """The cart program is byte-swapped and XOR-encrypted by address, so
+    new_encrypted = old_encrypted ^ old_plain ^ new_plain.
+    The source CRC check guarantees OLD matches what is there."""
+    out = bytearray(raw)
+    new = ["  " + s if s else "" for s in LINES] + [" " * 7 + f"{date} B{BUILD}"]
+    for n, (old, text) in enumerate(zip(OLD, new)):
+        a, b = old.ljust(WIDTH).encode(), text.ljust(WIDTH).encode()
+        assert len(a) == len(b) == WIDTH, text
+        for i in range(WIDTH):
+            at = TEXT_AT + n * STRIDE + i
+            out[at ^ 1] ^= a[i] ^ b[i]
+    return bytes(out)
+
+
+def mra_date():
+    return re.search(r"<name>[^<]*?(\d{4}\.\d\d\.\d\d) B\d*\)</name>", MRA.read_text()).group(1)
+
+
+def read_parts(date):
+    parts = []
+    with zipfile.ZipFile(SOURCE) as z:
+        for out, src, size, crc in FILES:
+            data = z.read(src)
+            if len(data) != size or "%08x" % zlib.crc32(data) != crc:
+                raise SystemExit(f"{src}: wrong size or CRC")
+            parts.append((out, patch_prog(data, date.replace(".", "/")) if out == PROG else data))
+    return parts
+
+
+def write_web():
+    date = datetime.date.today().strftime("%Y.%m.%d")
+    crc = "%08x" % zlib.crc32(dict(read_parts(date))[PROG])
+    mra = MRA.read_text()
+    mra = re.sub(r"\d{4}\.\d\d\.\d\d B\d*\)</name>", f"{date} B{BUILD})</name>", mra)
+    mra = re.sub(rf'(name="{re.escape(PROG)}" crc=")[0-9a-f]{{8}}', rf"\g<1>{crc}", mra)
+    MRA.write_text(mra, newline="\n")
+    config = dict(BUILD=BUILD, TEXT_AT=TEXT_AT, STRIDE=STRIDE, WIDTH=WIDTH, PROG=PROG,
+                  LINES=LINES, OLD=OLD, FILES=FILES, PROGCRC=crc, DATE=date, MRA=mra)
+    page = (ROOT / "src" / "web_template.html").read_text(encoding="utf-8")
+    (ROOT / "index.html").write_text(page.replace("/*CONFIG*/", "const C = " + json.dumps(config) + ";"), newline="\n")
+
+
+if __name__ == "__main__":
+    if "--write-web" in sys.argv:
+        write_web()
+    OUTPUT.parent.mkdir(exist_ok=True)
+    with zipfile.ZipFile(OUTPUT, "w", zipfile.ZIP_STORED) as z:
+        for name, data in read_parts(mra_date()):
+            info = zipfile.ZipInfo(name, (1996, 12, 24, 23, 32, 0))
+            info.create_system, info.external_attr = 0, 0o600 << 16
+            z.writestr(info, data)
+            print(f"{name:24} {zlib.crc32(data):08x}")
+    print("wrote", OUTPUT)
