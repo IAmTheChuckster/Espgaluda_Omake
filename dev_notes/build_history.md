@@ -6,6 +6,14 @@ This file is **append-only**. Never rewrite or reorder past entries — add new 
 
 > **Path convention:** all paths below are repo-relative, written `[repo]\...`. Never substitute a drive letter or absolute machine path. See [Path Conventions](dev_notes.md#path-conventions-repo-relative-paths-only).
 
+## Build 3 — 2026-12-03
+
+Radii raised from 24/10 to 48/24 px because the user found Build 2 cancelled too little. MAME check: 184 kill calls, 119 conversions (50 by chain), none missed against a Lua model. Same untested areas as Build 2.
+
+## Build 2 — 2026-12-03 (not committed separately; included in the Build 3 commit)
+
+Hook at the kill-credit routine 0x178140, new code at 0x1AE88A (zero block, no reads seen in early-stage play). Converts bullets within 24 px using the game's own gold conversion (bullet table 0x818352, handler 0x1700DA) when enemy $23 is 0. A 10 px chain follows, using a 32-position queue on the stack. MAME check: 223 kill calls, 9 conversions (3 by chain), none missed against a Lua model. Untested: Kakusei, later stages, bosses, player 2, MiSTer.
+
 ## Build 1 — 2026-12-03 (commit 717aa80, then the arrplus rename)
 
 Replaced the warning screen text and footer. The template's two-file interleave patcher did not fit this single encrypted ROM, so both patchers were rewritten. No passthrough step, by request. Booted in MAME; no in-game play or MiSTer test. Patched program ROM renamed to `arrplus.u38`.

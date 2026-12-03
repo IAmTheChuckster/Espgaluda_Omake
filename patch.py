@@ -12,7 +12,7 @@ ROOT = HERE.parent if HERE.name == "src" else HERE
 MRA = ROOT / "mister" / "Espgaluda Arrange Plus.mra"
 SOURCE = ROOT / "roms" / "espgal.zip"
 OUTPUT = ROOT / "work" / "espgalarplus.zip"
-BUILD = 1
+BUILD = 3
 PROG = "arrplus.u38"             # patched program ROM
 MAME_PROG = "espgaluda_v100.u38"  # the name MAME needs
 MAME_OUTPUT = ROOT / "work" / "mame" / "espgal.zip"
@@ -21,6 +21,24 @@ LINES = [
     "THIS PROJECT IS", "UNOFFICIAL AND IS NOT", "AFFILIATED WITH,", "ENDORSED BY, OR",
     "AUTHORIZED BY CAVE. ALL", "RIGHTS TO THE ORIGINAL", "GAME AND ITS ASSOCIATED",
     "INTELLECTUAL PROPERTY", "REMAIN WITH THEIR", "RESPECTIVE RIGHTS", "HOLDERS.", "", "",
+]
+# Code patches: (address, original bytes, new bytes). 68000, plain (decrypted) values.
+CODE = [
+    # Normal-mode kill: bullets within 48 px, then chained within 24 px, become gold.
+    # Only the first 32 cancelled bullets spread the chain (limits slowdown).
+    (0x1AE88A, "00" * 308,
+     "48e7fffe4a2e00236600011a41f90080ee9634390081293e0801000466000016"
+     "41f90080ef3634390081294008010003670000f24a28005f660000ea382e0002"
+     "3a2e00044fefff80244f264f49ef00803a7c0c002c7c000240007c0043f90081"
+     "83523e3c00c74a116a000096081100066600008e0ca900170020002267000082"
+     "3029000290446a024440b04d620000723629000496456a024443b64d62000062"
+     "e648e64bc0c0c6c3d083b08e62000052237c001700da0022b5cc6400000624e9"
+     "00020011004033410036334200382348003c3368008a00263368009400283006"
+     "e448334000162348002a0c6803de008a6400000e0668000a008a586800945246"
+     "43e9004051cfff60b7ca67000014381b3a1b3a7c06002c7c000090006000ff3e"
+     "4fef00804cdf7fff2f00080100044ef900178146"),
+    # Kill-credit routine jumps to it first
+    (0x178140, "2f0008010004", "4ef9001ae88a"),
 ]
 # Original lines, needed to turn old encrypted bytes into new ones
 OLD = [
@@ -45,6 +63,11 @@ def patch_prog(raw, date):
         for i in range(WIDTH):
             at = TEXT_AT + n * STRIDE + i
             out[at ^ 1] ^= a[i] ^ b[i]
+    for at, old, new in CODE:
+        old, new = bytes.fromhex(old), bytes.fromhex(new)
+        assert len(old) == len(new)
+        for i, (a, b) in enumerate(zip(old, new)):
+            out[(at + i) ^ 1] ^= a ^ b
     return bytes(out)
 
 
@@ -71,7 +94,7 @@ def write_web():
     mra = re.sub(rf'(name=")(?:{re.escape(PROG)}|{re.escape(MAME_PROG)})(" crc=")[0-9a-f]{{8}}', rf"\g<1>{PROG}\g<2>{crc}", mra)
     MRA.write_text(mra, newline="\n")
     config = dict(BUILD=BUILD, TEXT_AT=TEXT_AT, STRIDE=STRIDE, WIDTH=WIDTH, PROG=PROG,
-                  LINES=LINES, OLD=OLD, FILES=FILES, PROGCRC=crc, DATE=date, MRA=mra)
+                  LINES=LINES, OLD=OLD, CODE=CODE, FILES=FILES, PROGCRC=crc, DATE=date, MRA=mra)
     page = (ROOT / "src" / "web_template.html").read_text(encoding="utf-8")
     (ROOT / "index.html").write_text(page.replace("/*CONFIG*/", "const C = " + json.dumps(config) + ";"), newline="\n")
 

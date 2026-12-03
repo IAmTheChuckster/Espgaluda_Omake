@@ -11,6 +11,14 @@ I did all the testing and planning.
 
 ## Change Notes
 
+### Build 3 — 2026-12-03
+
+- Bullet cancel widened: 48 pixels from the destroyed enemy, then a 24 pixel chain
+
+### Build 2 — 2026-12-03
+
+- Normal mode: destroying an enemy turns enemy bullets within 24 pixels into gold, chaining to bullets within 10 pixels of each cancelled one (the first 32 spread the chain)
+
 ### Build 1 — 2026-12-03
 
 - Warning screen replaced with an unofficial-project notice

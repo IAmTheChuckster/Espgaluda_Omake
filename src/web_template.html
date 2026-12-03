@@ -145,6 +145,10 @@ function patchProg(raw) {
       out[at] ^= a[i] ^ b[i];
     }
   });
+  for (const [at, old, nw] of C.CODE) {
+    const a = old.match(/../g), b = nw.match(/../g);
+    a.forEach((h, i) => { out[(at + i) ^ 1] ^= parseInt(h, 16) ^ parseInt(b[i], 16); });
+  }
   return out;
 }
 // Stored (uncompressed) zip with a fixed timestamp, same bytes as patch.py
