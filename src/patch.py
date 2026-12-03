@@ -9,11 +9,13 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent if HERE.name == "src" else HERE
-MRA = ROOT / "mister" / "Espgaluda.mra"
+MRA = ROOT / "mister" / "Espgaluda Arrange Plus.mra"
 SOURCE = ROOT / "roms" / "espgal.zip"
 OUTPUT = ROOT / "work" / "espgalarplus.zip"
 BUILD = 1
-PROG = "espgaluda_v100.u38"
+PROG = "arrplus.u38"             # patched program ROM
+MAME_PROG = "espgaluda_v100.u38"  # the name MAME needs
+MAME_OUTPUT = ROOT / "work" / "mame" / "espgal.zip"
 TEXT_AT, STRIDE, WIDTH = 0x13D1CA, 32, 28  # 14 warning screen lines (file and CPU address)
 LINES = [
     "THIS PROJECT IS", "UNOFFICIAL AND IS NOT", "AFFILIATED WITH,", "ENDORSED BY, OR",
@@ -28,7 +30,7 @@ OLD = [
     "  WILL BE PROSECUTED TO", "  THE FULL EXTENT OF THE", "  LAW.", "",
     "    2003/10/15 MASTER VER",
 ]
-FILES = [["pgm_p02s.u20", "espgalbl/pgm_p02s.u20", 131072, "78c15fa2"], ["pgm_t01s.rom", "t01s.u18", 2097152, "1a7123a0"], ["pgm_m01s.rom", "espgalbl/pgm_m01s.rom", 2097152, "45ae7159"], ["espgaluda_v100.u38", "espgaluda_v100.u38", 2097152, "08ecec34"], ["cave_t04801w064.u19", "cave_t04801w064.u19", 8388608, "6021c79e"], ["cave_w04801b032.u17", "cave_w04801b032.u17", 4194304, "60298536"], ["cave_a04801w064.u7", "cave_a04801w064.u7", 8388608, "26dd4932"], ["cave_a04802w064.u8", "cave_a04802w064.u8", 8388608, "0e6bf7a9"], ["cave_b04801w064.u1", "cave_b04801w064.u1", 8388608, "98dce13a"]]
+FILES = [["pgm_p02s.u20", "espgalbl/pgm_p02s.u20", 131072, "78c15fa2"], ["pgm_t01s.rom", "t01s.u18", 2097152, "1a7123a0"], ["pgm_m01s.rom", "espgalbl/pgm_m01s.rom", 2097152, "45ae7159"], ["arrplus.u38", "espgaluda_v100.u38", 2097152, "08ecec34"], ["cave_t04801w064.u19", "cave_t04801w064.u19", 8388608, "6021c79e"], ["cave_w04801b032.u17", "cave_w04801b032.u17", 4194304, "60298536"], ["cave_a04801w064.u7", "cave_a04801w064.u7", 8388608, "26dd4932"], ["cave_a04802w064.u8", "cave_a04802w064.u8", 8388608, "0e6bf7a9"], ["cave_b04801w064.u1", "cave_b04801w064.u1", 8388608, "98dce13a"]]
 
 
 def patch_prog(raw, date):
@@ -66,7 +68,7 @@ def write_web():
     crc = "%08x" % zlib.crc32(dict(read_parts(date))[PROG])
     mra = MRA.read_text()
     mra = re.sub(r"\d{4}\.\d\d\.\d\d B\d*\)</name>", f"{date} B{BUILD})</name>", mra)
-    mra = re.sub(rf'(name="{re.escape(PROG)}" crc=")[0-9a-f]{{8}}', rf"\g<1>{crc}", mra)
+    mra = re.sub(rf'(name=")(?:{re.escape(PROG)}|{re.escape(MAME_PROG)})(" crc=")[0-9a-f]{{8}}', rf"\g<1>{PROG}\g<2>{crc}", mra)
     MRA.write_text(mra, newline="\n")
     config = dict(BUILD=BUILD, TEXT_AT=TEXT_AT, STRIDE=STRIDE, WIDTH=WIDTH, PROG=PROG,
                   LINES=LINES, OLD=OLD, FILES=FILES, PROGCRC=crc, DATE=date, MRA=mra)
@@ -77,11 +79,16 @@ def write_web():
 if __name__ == "__main__":
     if "--write-web" in sys.argv:
         write_web()
-    OUTPUT.parent.mkdir(exist_ok=True)
+    parts = read_parts(mra_date())
+    MAME_OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(MAME_OUTPUT, "w", zipfile.ZIP_STORED) as z:
+        for name, data in parts:
+            z.writestr(MAME_PROG if name == PROG else name, data)
     with zipfile.ZipFile(OUTPUT, "w", zipfile.ZIP_STORED) as z:
-        for name, data in read_parts(mra_date()):
+        for name, data in parts:
             info = zipfile.ZipInfo(name, (1996, 12, 24, 23, 32, 0))
             info.create_system, info.external_attr = 0, 0o600 << 16
             z.writestr(info, data)
             print(f"{name:24} {zlib.crc32(data):08x}")
     print("wrote", OUTPUT)
+    print("wrote", MAME_OUTPUT, "(for MAME testing)")

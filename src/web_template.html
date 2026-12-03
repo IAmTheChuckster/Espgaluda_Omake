@@ -97,14 +97,14 @@ footer { color: var(--muted); font-size: 13px; text-align: center; }
     <div class="progress" aria-hidden="true"><div id="bar"></div></div>
     <div class="tablebox"><table>
       <thead><tr><th>File</th><th>Expected CRC32</th><th>Built CRC32</th><th>Status</th></tr></thead>
-      <tbody><tr><td class="mono">espgaluda_v100.u38<span class="role">Patched program ROM: warning screen text and footer</span></td><td class="mono" id="expcrc">—</td><td class="mono" id="outcrc">—</td><td><span class="pill" id="outstatus">Waiting</span></td></tr></tbody>
+      <tbody><tr><td class="mono">arrplus.u38<span class="role">Patched program ROM (replaces espgaluda_v100.u38): warning screen text and footer</span></td><td class="mono" id="expcrc">—</td><td class="mono" id="outcrc">—</td><td><span class="pill" id="outstatus">Waiting</span></td></tr></tbody>
     </table></div>
-    <p class="hint">This is the only file whose contents change. The others are copied unchanged; t01s.u18 is renamed to pgm_t01s.rom and the BIOS files move to the top level of the zip.</p>
+    <p class="hint">This is the only file whose contents change. The others are copied unchanged: t01s.u18 is renamed to pgm_t01s.rom and the BIOS files move to the top level of the zip.</p>
     <div class="buttons">
       <button id="btnSet" disabled>Download espgalarplus.zip</button>
-      <button id="btnMra" disabled>Espgaluda.mra</button>
+      <button id="btnMra" disabled>Espgaluda Arrange Plus.mra</button>
     </div>
-    <p class="hint">For MiSTer, put espgalarplus.zip in your games folder and the .mra in _Arcade. For MAME, rename a copy of the zip to espgal.zip (keep your original) and expect a CRC warning for the program ROM.</p>
+    <p class="hint">For MiSTer, put espgalarplus.zip in your games folder and the .mra in _Arcade. For MAME, rename a copy of the zip to espgal.zip (keep your original) and, inside it, arrplus.u38 back to espgaluda_v100.u38; expect a CRC warning for that file.</p>
     <p class="msg" id="dlmsg"></p>
   </section>
   <footer>No ROM data is included in this page. It patches the dump you supply.</footer>
@@ -209,7 +209,7 @@ if (typeof document !== "undefined") {
   rows({});
   $("expcrc").textContent = C.PROGCRC;
   $("btnSet").onclick = () => save("espgalarplus.zip", result);
-  $("btnMra").onclick = () => save("Espgaluda.mra", new Blob([C.MRA], { type: "application/xml" }));
+  $("btnMra").onclick = () => save("Espgaluda Arrange Plus.mra", new Blob([C.MRA], { type: "application/xml" }));
   const drop = $("drop");
   $("file").onchange = (e) => e.target.files.length && load(e.target.files[0]);
   ["dragenter", "dragover"].forEach((n) => drop.addEventListener(n, (e) => { e.preventDefault(); drop.classList.add("over"); }));

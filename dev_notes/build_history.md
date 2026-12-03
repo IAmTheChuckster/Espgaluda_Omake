@@ -6,9 +6,9 @@ This file is **append-only**. Never rewrite or reorder past entries — add new 
 
 > **Path convention:** all paths below are repo-relative, written `[repo]\...`. Never substitute a drive letter or absolute machine path. See [Path Conventions](dev_notes.md#path-conventions-repo-relative-paths-only).
 
-## Build 1 — 2026-12-03 (not yet committed)
+## Build 1 — 2026-12-03 (commit 717aa80, then the arrplus rename)
 
-Replaced the warning screen text and footer. The template's two-file interleave patcher did not fit this single encrypted ROM, so both patchers were rewritten. No passthrough step, by request. Booted in MAME; no in-game play or MiSTer test.
+Replaced the warning screen text and footer. The template's two-file interleave patcher did not fit this single encrypted ROM, so both patchers were rewritten. No passthrough step, by request. Booted in MAME; no in-game play or MiSTer test. Patched program ROM renamed to `arrplus.u38`.
 
 ## Why this file exists
 

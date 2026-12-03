@@ -33,7 +33,7 @@
 
 		<!-- CART PROG (68k, encrypted; decrypted in RTL) -->
 		<part>03 00200000 00000000</part>
-		<part name="espgaluda_v100.u38" crc="c3c71421"/>
+		<part name="arrplus.u38" crc="c3c71421"/>
 
 		<!-- CART TILE -->
 		<part>04 00800000 00180000</part>
