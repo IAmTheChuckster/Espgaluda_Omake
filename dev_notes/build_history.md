@@ -6,6 +6,10 @@ This file is **append-only**. Never rewrite or reorder past entries — add new 
 
 > **Path convention:** all paths below are repo-relative, written `[repo]\...`. Never substitute a drive letter or absolute machine path. See [Path Conventions](dev_notes.md#path-conventions-repo-relative-paths-only).
 
+## Build 5 — 2026-12-04
+
+Code at 0x1AEA00 rewritten: the new bullet plus three copies at angle -12, -4, +4, +12 units (the original is rotated too, so no bullet stays on the aimed line). Each type init is run with the matching coarse angle in d1; the caller's d1 is preserved. Untested: later stages, Kakusei, player 2, slowdown, MiSTer.
+
 ## Build 4 — 2026-12-03
 
 Hook at 0x1710DA (shared tail of bullet creation), code at 0x1AEA00: copies the new bullet to a free slot with angle +4 and runs its type init. Skipped while 0x81E030 (health bar) is set. Cancel chain queue raised to 64. Untested: later stages, Kakusei, player 2, slowdown, MiSTer.

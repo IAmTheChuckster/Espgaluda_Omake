@@ -1,8 +1,8 @@
-# Espgaluda Arrange Plus: current state (Build 4)
+# Espgaluda Arrange Plus: current state (Build 5)
 
 - Every new change gets a new build number.
 - Bullet cancel: 48 px then 24 px chain; code in `CODE` in `src/patch.py`, at 0x1AE88A, hooked from 0x178140.
-- Double bullets: hook 0x1710DA, code 0x1AEA00; off while the health bar flag 0x81E030 is set.
+- Four-bullet fan: hook 0x1710DA, code 0x1AEA00; off while the health bar flag 0x81E030 is set.
 - Naming: patched ROM files are called `arrplus` (`espgaluda_v100.u38` becomes `arrplus.u38`). The MRA is `mister/Espgaluda Arrange Plus.mra`.
 
 The sections below this one are the original template notes; where they differ, this section wins.

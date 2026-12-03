@@ -11,6 +11,10 @@ I did all the testing and planning.
 
 ## Change Notes
 
+### Build 5 — 2026-12-04
+
+- Each enemy shot is now a fan of four, about 11 degrees apart (bosses and mid-bosses unchanged)
+
 ### Build 4 — 2026-12-03
 
 - Enemies fire a second bullet beside each one, except while a boss or mid-boss health bar is on screen
