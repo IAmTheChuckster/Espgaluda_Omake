@@ -11,6 +11,11 @@ I did all the testing and planning.
 
 ## Change Notes
 
+### Build 4 — 2026-12-03
+
+- Enemies fire a second bullet beside each one, except while a boss or mid-boss health bar is on screen
+- The first 64 (was 32) cancelled bullets spread the chain
+
 ### Build 3 — 2026-12-03
 
 - Bullet cancel widened: 48 pixels from the destroyed enemy, then a 24 pixel chain

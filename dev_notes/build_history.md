@@ -6,6 +6,10 @@ This file is **append-only**. Never rewrite or reorder past entries — add new 
 
 > **Path convention:** all paths below are repo-relative, written `[repo]\...`. Never substitute a drive letter or absolute machine path. See [Path Conventions](dev_notes.md#path-conventions-repo-relative-paths-only).
 
+## Build 4 — 2026-12-03
+
+Hook at 0x1710DA (shared tail of bullet creation), code at 0x1AEA00: copies the new bullet to a free slot with angle +4 and runs its type init. Skipped while 0x81E030 (health bar) is set. Cancel chain queue raised to 64. Untested: later stages, Kakusei, player 2, slowdown, MiSTer.
+
 ## Build 3 — 2026-12-03
 
 Radii raised from 24/10 to 48/24 px because the user found Build 2 cancelled too little. MAME check: 184 kill calls, 119 conversions (50 by chain), none missed against a Lua model. Same untested areas as Build 2.

@@ -1,5 +1,5 @@
 <misterromdescription>
-	<name>Espgaluda Arrange Plus(2026.12.03 B3)</name>
+	<name>Espgaluda Arrange Plus(2026.12.03 B4)</name>
 	<setname>espgalarplus</setname>
 	<rbf>IGSPGM</rbf>
 	<rotation>vertical (ccw)</rotation>
@@ -33,7 +33,7 @@
 
 		<!-- CART PROG (68k, encrypted; decrypted in RTL) -->
 		<part>03 00200000 00000000</part>
-		<part name="arrplus.u38" crc="685c54b8"/>
+		<part name="arrplus.u38" crc="778cce5b"/>
 
 		<!-- CART TILE -->
 		<part>04 00800000 00180000</part>
