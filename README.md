@@ -18,8 +18,8 @@ I did all the testing and planning.
 - Title screen: "SALE BY AMI" now reads "NOT FOR SALE"
 - Each green gem picked up refills the shield gauge by 10 units (of 4000)
 - Patched program ROM renamed to `omake.u38`; MRA renamed to `Espgaluda Omake.mra`
-- Each enemy shot is now a fan of four, about 11 degrees apart (bosses and mid-bosses unchanged)
-- Normal mode: destroying an enemy turns enemy bullets within 48 pixels into gold, chaining to bullets within 10 pixels of each cancelled one (the first 64 spread the chain)
+- Each enemy shot is now a fan of four, about 11 degrees apart (bosses unchanged)
+- Omake: destroying an enemy turns enemy bullets within 48 pixels into gold, chaining to bullets within 24 pixels of each cancelled one (the first 64 spread the chain)
 - Warning screen replaced with an unofficial-project notice
 - Warning screen footer and MRA name show the build date and number
 
