@@ -11,48 +11,15 @@ I did all the testing and planning.
 
 ## Change Notes
 
-### Build 10 — 2026-12-04
-
 - Omake: gold counter goes up to 9999 (was 1000)
 - Omake: switching Kakusei off no longer takes extra gems
-
-### Build 9 — 2026-12-04
-
 - Omake: mid-bosses now fire the fan of four too (main bosses unchanged)
-
-### Build 8 — 2026-12-04
-
-- Removed the flashing "press start" line from the mode menu screen
-
-### Build 7 — 2026-12-04
-
 - Mode menu after inserting a coin: **Original Arcade** (no gameplay changes) or **Omake** (default). Up/Down selects, Start or A confirms and goes to character select
 - Title screen: "SALE BY AMI" now reads "NOT FOR SALE"
-
-### Build 6 — 2026-12-04
-
 - Each green gem picked up refills the shield gauge by 10 units (of 4000)
 - Patched program ROM renamed to `omake.u38`; MRA renamed to `Espgaluda Omake.mra`
-
-### Build 5 — 2026-12-04
-
 - Each enemy shot is now a fan of four, about 11 degrees apart (bosses and mid-bosses unchanged)
-
-### Build 4 — 2026-12-03
-
-- Enemies fire a second bullet beside each one, except while a boss or mid-boss health bar is on screen
-- The first 64 (was 32) cancelled bullets spread the chain
-
-### Build 3 — 2026-12-03
-
-- Bullet cancel widened: 48 pixels from the destroyed enemy, then a 24 pixel chain
-
-### Build 2 — 2026-12-03
-
-- Normal mode: destroying an enemy turns enemy bullets within 24 pixels into gold, chaining to bullets within 10 pixels of each cancelled one (the first 32 spread the chain)
-
-### Build 1 — 2026-12-03
-
+- Normal mode: destroying an enemy turns enemy bullets within 48 pixels into gold, chaining to bullets within 10 pixels of each cancelled one (the first 64 spread the chain)
 - Warning screen replaced with an unofficial-project notice
 - Warning screen footer and MRA name show the build date and number
 
