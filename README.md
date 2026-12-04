@@ -49,7 +49,7 @@ I did all the testing and planning.
 
 ## Patching the game
 
-Open `index.html` and choose your `espgal.zip`, or put it in `roms/` and run `python patch.py` (output: `work/espgalarplus.zip`). Both produce identical bytes.
+Open `index.html` and choose your `espgal.zip`, or put it in `roms/` and run `python patch.py` (output: `work/espgalomake.zip`). Both produce identical bytes.
 
 ## Testing
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Espgaluda Arrange Plus patcher.  python patch.py [--write-web]
 
-Reads roms/espgal.zip, writes espgalarplus.zip. --write-web first stamps today's
+Reads roms/espgal.zip, writes espgalomake.zip. --write-web first stamps today's
 date into the MRA and regenerates index.html from src/web_template.html.
 """
 import datetime, json, re, sys, zipfile, zlib
@@ -11,7 +11,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent if HERE.name == "src" else HERE
 MRA = ROOT / "mister" / "Espgaluda Omake.mra"
 SOURCE = ROOT / "roms" / "espgal.zip"
-OUTPUT = ROOT / "work" / "espgalarplus.zip"
+OUTPUT = ROOT / "work" / "espgalomake.zip"
 BUILD = 8
 PROG = "omake.u38"             # patched program ROM
 MAME_PROG = "espgaluda_v100.u38"  # the name MAME needs

@@ -9,7 +9,7 @@
 The sections below this one are the original template notes; where they differ, this section wins.
 
 - Patcher source: `src/patch.py` (copied to `patch.py`) and `src/web_template.html`. `index.html` is generated; do not edit it.
-- Build: set `BUILD`, run `python patch.py --write-web` (stamps today's date into the MRA and web page, updates the program CRC). Output: `work/espgalarplus.zip`, stored (uncompressed).
+- Build: set `BUILD`, run `python patch.py --write-web` (stamps today's date into the MRA and web page, updates the program CRC). Output: `work/espgalomake.zip`, stored (uncompressed).
 - Test: copy `work/mame/espgal.zip` (written by `patch.py`; program ROM keeps its MAME name) to a temporary MAME rom folder; use `bin/pgm espgal`. A CRC warning for `espgaluda_v100.u38` is expected.
 - Program ROM: file offset equals CPU address (the game's code is in the second 1 MB). Encryption is XOR by address, so `new = encrypted ^ old_plain ^ new_plain`.
 - Warning screen: 14 lines of 28 characters, 32-byte stride, at 0x13D1CA. The second line is drawn in red.

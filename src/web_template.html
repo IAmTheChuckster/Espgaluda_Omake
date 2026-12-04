@@ -101,10 +101,10 @@ footer { color: var(--muted); font-size: 13px; text-align: center; }
     </table></div>
     <p class="hint">This is the only file whose contents change. The others are copied unchanged: t01s.u18 is renamed to pgm_t01s.rom and the BIOS files move to the top level of the zip.</p>
     <div class="buttons">
-      <button id="btnSet" disabled>Download espgalarplus.zip</button>
+      <button id="btnSet" disabled>Download espgalomake.zip</button>
       <button id="btnMra" disabled>Espgaluda Omake.mra</button>
     </div>
-    <p class="hint">For MiSTer, put espgalarplus.zip in your games folder and the .mra in _Arcade. For MAME, rename a copy of the zip to espgal.zip (keep your original) and, inside it, omake.u38 back to espgaluda_v100.u38; expect a CRC warning for that file.</p>
+    <p class="hint">For MiSTer, put espgalomake.zip in your games folder and the .mra in _Arcade. For MAME, rename a copy of the zip to espgal.zip (keep your original) and, inside it, omake.u38 back to espgaluda_v100.u38; expect a CRC warning for that file.</p>
     <p class="msg" id="dlmsg"></p>
   </section>
   <footer>No ROM data is included in this page. It patches the dump you supply.</footer>
@@ -212,7 +212,7 @@ if (typeof document !== "undefined") {
   $("eyebrow").textContent += " · build " + C.DATE.replaceAll(".", "/") + " B" + C.BUILD;
   rows({});
   $("expcrc").textContent = C.PROGCRC;
-  $("btnSet").onclick = () => save("espgalarplus.zip", result);
+  $("btnSet").onclick = () => save("espgalomake.zip", result);
   $("btnMra").onclick = () => save("Espgaluda Omake.mra", new Blob([C.MRA], { type: "application/xml" }));
   const drop = $("drop");
   $("file").onchange = (e) => e.target.files.length && load(e.target.files[0]);
