@@ -6,6 +6,10 @@ This file is **append-only**. Never rewrite or reorder past entries — add new 
 
 > **Path convention:** all paths below are repo-relative, written `[repo]\...`. Never substitute a drive letter or absolute machine path. See [Path Conventions](dev_notes.md#path-conventions-repo-relative-paths-only).
 
+## Build 10 — 2026-12-04
+
+Gold is 0x81293A/C, capped at 0x137BF6/0x137C5E. The bonus step 0x81293E/0x812940 indexes a table with ten levels, so it stays capped at 36 (the 1000-gold level) and is re-clamped after the halving routines and the barrier drain. Leaving Kakusei drained one gem per frame (0x125284, while player +0x70 and +0x72 are set); Omake skips it. MAME: gold reached 9999 with step 36; switch-off lost 13 gems in Original and 0 in Omake. Untested: player 2, stage-end gold bonus at high values, MiSTer.
+
 ## Build 9 — 2026-12-04
 
 The health bar setup (0x17EB12 / 0x17EAC8) stores a type at +0x14 (word 0x81E044 for the first bar): 0 on main bosses, 1 on mid-bosses. The fan now runs when no bar is up or the type is 1. MAME (stage 1 only): fanned on the type 1 bar, not on the type 0 bar. Later mid-bosses are identified from code only.

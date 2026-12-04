@@ -11,6 +11,11 @@ I did all the testing and planning.
 
 ## Change Notes
 
+### Build 10 — 2026-12-04
+
+- Omake: gold counter goes up to 9999 (was 1000)
+- Omake: switching Kakusei off no longer takes extra gems
+
 ### Build 9 — 2026-12-04
 
 - Omake: mid-bosses now fire the fan of four too (main bosses unchanged)
