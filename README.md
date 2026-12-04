@@ -57,7 +57,8 @@ Open the **[Web Patcher](https://iamthechuckster.github.io/Espgaluda_Omake/)** (
 
 ## Testing
 
-Build 1 was booted in MAME 0.289 (as `espgal.zip`). Not yet tested on MiSTer or PCB.
+This patch was tested with MAME 0.289 and Mister FPGA.<br>
+It may even work on a PCB but do so on your own risk.
 
 ## Credits
 
