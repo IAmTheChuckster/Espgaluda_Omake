@@ -1,9 +1,9 @@
-# Espgaluda Arrange Plus: current state (Build 8)
+# Espgaluda Arrange Plus: current state (Build 9)
 
 - Every new change gets a new build number.
 - Mode menu: flag word 0x81F000 (0x4F52 = Original). Gate stubs and menu at 0x1AEC00; title sprite letters at 0x1AED96. Any new gameplay patch must be gated too.
 - Bullet cancel: 48 px then 24 px chain; code in `CODE` in `src/patch.py`, at 0x1AE88A, hooked from 0x178140.
-- Four-bullet fan: hook 0x1710DA, code 0x1AEA00; off while the health bar flag 0x81E030 is set.
+- Four-bullet fan: hook 0x1710DA, code 0x1AEA00; off while a main boss health bar is up (flag 0x81E030 set and type word 0x81E044 not 1).
 - Naming: patched ROM files are called `omake` (`espgaluda_v100.u38` becomes `omake.u38`). The MRA is `mister/Espgaluda Omake.mra`.
 
 The sections below this one are the original template notes; where they differ, this section wins.

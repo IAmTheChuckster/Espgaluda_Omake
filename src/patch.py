@@ -12,7 +12,7 @@ ROOT = HERE.parent if HERE.name == "src" else HERE
 MRA = ROOT / "mister" / "Espgaluda Omake.mra"
 SOURCE = ROOT / "roms" / "espgal.zip"
 OUTPUT = ROOT / "work" / "espgalomake.zip"
-BUILD = 8
+BUILD = 9
 PROG = "omake.u38"             # patched program ROM
 MAME_PROG = "espgaluda_v100.u38"  # the name MAME needs
 MAME_OUTPUT = ROOT / "work" / "mame" / "espgal.zip"
@@ -37,9 +37,9 @@ CODE = [
      "e448334000162348002a0c6803de008a6400000e0668000a008a586800945246"
      "43e9004051cfff60b7ca67000014381b3a1b3a7c06002c7c000090006000ff3e"
      "4fef01004cdf7fff2f00080100044ef900178146"),
-    # Four-bullet fan (-12, -4, +4, +12 angle units; 256 = full circle) unless a boss health bar is up
+    # Four-bullet fan (-12, -4, +4, +12 angle units; 256 = full circle) unless a main boss health bar is up
     (0x1AEA00, "00" * 190,
-     "4a790081e030660000aa48e703707c0245f9008183523e3c00c74a526700000e"
+     "4eb9001aeec0660000aa48e703707c0245f9008183523e3c00c74a526700000e"
      "45ea004051cffff46000005826487e1f34db51cffffc45eaffc03e06e74f4447"
      "0647000cdf2a001bdf2a00292e2900126700002c48e7fffe204a22473e06de47"
      "44475647d2070201003f2e092c2f003c246f0048266f004c4e914cdf7fff51ce"
@@ -57,6 +57,8 @@ CODE = [
     # Menu screen: no PRESS START prompt
     (0x1AEEA0, "000000000000000000000000000000000000000000000000000000000000", "0c7900030081354a6700000e52790081354c4ef90013cfda4ef90013cff8"),
     (0x13CFD4, "52790081354c", "4ef9001aeea0"),
+    # Fan check: off for main bosses only (mid-bosses fan too)
+    (0x1AEEC0, "0000000000000000000000000000000000000000", "4a790081e0306700000a0c7900010081e0444e75"),
     (0x1AEB80, "00" * 26, "0668000affb60c680fa0ffb66306317c0fa0ffb64ef90017d72a"),
     (0x16F800, "4eb90017d72a", "4eb9001aec38"),
     (0x16F99C, "4eb90017d72a", "4eb9001aec38"),

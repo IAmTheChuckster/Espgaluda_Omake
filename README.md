@@ -11,6 +11,10 @@ I did all the testing and planning.
 
 ## Change Notes
 
+### Build 9 — 2026-12-04
+
+- Omake: mid-bosses now fire the fan of four too (main bosses unchanged)
+
 ### Build 8 — 2026-12-04
 
 - Removed the flashing "press start" line from the mode menu screen

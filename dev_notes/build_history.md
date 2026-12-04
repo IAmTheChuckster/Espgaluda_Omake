@@ -6,6 +6,10 @@ This file is **append-only**. Never rewrite or reorder past entries — add new 
 
 > **Path convention:** all paths below are repo-relative, written `[repo]\...`. Never substitute a drive letter or absolute machine path. See [Path Conventions](dev_notes.md#path-conventions-repo-relative-paths-only).
 
+## Build 9 — 2026-12-04
+
+The health bar setup (0x17EB12 / 0x17EAC8) stores a type at +0x14 (word 0x81E044 for the first bar): 0 on main bosses, 1 on mid-bosses. The fan now runs when no bar is up or the type is 1. MAME (stage 1 only): fanned on the type 1 bar, not on the type 0 bar. Later mid-bosses are identified from code only.
+
 ## Build 8 — 2026-12-04
 
 User wanted only the two modes on screen. Hook at 0x13CFD4 skips the attract prompt (press start / insert coin) in title state 3; the credit count still draws.

@@ -1,5 +1,5 @@
 <misterromdescription>
-	<name>Espgaluda Omake(2026.12.04 B8)</name>
+	<name>Espgaluda Omake(2026.12.04 B9)</name>
 	<setname>espgalomake</setname>
 	<rbf>IGSPGM</rbf>
 	<rotation>vertical (ccw)</rotation>
@@ -33,7 +33,7 @@
 
 		<!-- CART PROG (68k, encrypted; decrypted in RTL) -->
 		<part>03 00200000 00000000</part>
-		<part name="omake.u38" crc="9cb5ef8f"/>
+		<part name="omake.u38" crc="02ea7e0e"/>
 
 		<!-- CART TILE -->
 		<part>04 00800000 00180000</part>
