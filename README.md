@@ -1,4 +1,4 @@
-# Espgaluda Arrange Plus
+# Espgaluda Omake
 
 A patch for Espgaluda (2003/10/15 Master Ver, IGS PGM).<br>
 This repository holds only source, tools and notes. **No ROM data is included**; you patch your own legally owned dump.

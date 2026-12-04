@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Espgaluda Arrange Plus patcher.  python patch.py [--write-web]
+"""Espgaluda Omake patcher.  python patch.py [--write-web]
 
 Reads roms/espgal.zip, writes espgalomake.zip. --write-web first stamps today's
 date into the MRA and regenerates index.html from src/web_template.html.

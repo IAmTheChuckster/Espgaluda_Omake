@@ -1,4 +1,4 @@
-# Espgaluda Arrange Plus: current state (Build 9)
+# Espgaluda Omake: current state (Build 9)
 
 - Every new change gets a new build number.
 - Mode menu: flag word 0x81F000 (0x4F52 = Original). Gate stubs and menu at 0x1AEC00; title sprite letters at 0x1AED96. Any new gameplay patch must be gated too.
