@@ -6,6 +6,21 @@ This file is **append-only**. Never rewrite or reorder past entries — add new 
 
 > **Path convention:** all paths below are repo-relative, written `[repo]\...`. Never substitute a drive letter or absolute machine path. See [Path Conventions](dev_notes.md#path-conventions-repo-relative-paths-only).
 
+## Build 8 — 2026-12-04
+
+User wanted only the two modes on screen. Hook at 0x13CFD4 skips the attract prompt (press start / insert coin) in title state 3; the credit count still draws.
+
+## Build 7 — 2026-12-04
+
+User asked for a mode menu and the title change. Mode flag is the word at 0x81F000 (0x4F52 = Original, anything else = Omake), cleared when the post-coin title starts. Gate stubs at 0x1AEC00 sit in front of the cancel, fan and gem code and replay the original instructions in Original mode. Menu code is called from the post-coin title state (0x13D100); A fakes the Start bit around the game's start check (0x13D486). The title lettering is sprites: the letter table loop at 0x13E7CA now jumps to a new table at 0x1AED96.
+
+MAME check: Original mode ran with 0 calls into the patch code; Omake called all three; Start and A both confirm. Untested: player 2, free play (the menu may not appear), continue and game over flow, MiSTer.
+
+## Build 6 — 2026-12-04
+
+Gem pickup handlers (0x16F7DA +2 gems, 0x16F976 +1) now call code at 0x1AEB80 that adds 10 to the gauge (player +0x24, cap 4000) before the pickup sound at 0x17D72A.
+
+User renamed the MRA to `Espgaluda Omake.mra` and the program ROM to `omake.u38`; patchers follow. 
 ## Build 5 — 2026-12-04
 
 Code at 0x1AEA00 rewritten: the new bullet plus three copies at angle -12, -4, +4, +12 units (the original is rotated too, so no bullet stays on the aimed line). Each type init is run with the matching coarse angle in d1; the caller's d1 is preserved. Untested: later stages, Kakusei, player 2, slowdown, MiSTer.

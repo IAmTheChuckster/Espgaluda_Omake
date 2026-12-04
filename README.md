@@ -11,6 +11,20 @@ I did all the testing and planning.
 
 ## Change Notes
 
+### Build 8 — 2026-12-04
+
+- Removed the flashing "press start" line from the mode menu screen
+
+### Build 7 — 2026-12-04
+
+- Mode menu after inserting a coin: **Original Arcade** (no gameplay changes) or **Omake** (default). Up/Down selects, Start or A confirms and goes to character select
+- Title screen: "SALE BY AMI" now reads "NOT FOR SALE"
+
+### Build 6 — 2026-12-04
+
+- Each green gem picked up refills the shield gauge by 10 units (of 4000)
+- Patched program ROM renamed to `omake.u38`; MRA renamed to `Espgaluda Omake.mra`
+
 ### Build 5 — 2026-12-04
 
 - Each enemy shot is now a fan of four, about 11 degrees apart (bosses and mid-bosses unchanged)
