@@ -19,7 +19,7 @@ I did all the testing and planning.
 - Gold counter goes up to 9999 (was 1000)
 - Switching Kakusei off no longer takes extra gems
 - Mid-bosses now fire the fan of four too (main bosses unchanged)
-- Mode menu after inserting a coin: **Original Arcade** (no gameplay changes) or **Omake** (default). Up/Down selects, Start or A confirms and goes to character select
+- Mode menu after inserting a coin: **Original Arcade** (default, no gameplay changes) or **Omake**. Up/Down selects, Start or A confirms and goes to character select
 - Title screen: "SALE BY AMI" now reads "NOT FOR SALE"
 - Each green gem picked up refills the shield gauge by 10 units (of 4000)
 - Patched program ROM renamed to `omake.u38`; MRA renamed to `Espgaluda Omake.mra`
