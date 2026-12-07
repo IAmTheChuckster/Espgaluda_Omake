@@ -11,6 +11,9 @@ I did all the testing and planning.
 
 ## Change Notes
 
+- Omake: x500 shows while the gem counter is full and dropping below 500 restarts the count at x1; Kakusei plays as in Build 10 (popups, no readout, no x500); the count restarts at x1 after Kakusei
+- Omake: the value readout now stays on screen until a new game
+- Omake: gold appears the moment a bullet is cancelled
 - Omake: the per-bullet xNN popups are gone; one readout under the gold counter shows the current value, with x100 the same size as the rest
 - Omake: while the green gem counter is full (500), each cancelled bullet is worth x500
 - Omake: gold counter goes up to 9999 (was 1000)
