@@ -11,11 +11,11 @@ I did all the testing and planning.
 
 ## Change Notes
 
-- Omake: x500 shows while the gem counter is full and dropping below 500 restarts the count at x1; Kakusei plays as in Build 10 (popups, no readout, no x500); the count restarts at x1 after Kakusei
-- Omake: the value readout now stays on screen until a new game
-- Omake: gold appears the moment a bullet is cancelled
-- Omake: the per-bullet xNN popups are gone; one readout under the gold counter shows the current value, with x100 the same size as the rest
-- Omake: while the green gem counter is full (500), each cancelled bullet is worth x500
+- Omake, outside Kakusei: the xNN popups on cancelled bullets are replaced by one readout under the gold counter, counting x1 to x100 (all the same size); it stays on screen until a new game
+- Omake, outside Kakusei: while the green gem counter is full (500), the readout shows a new x500 and each cancelled bullet is worth x500; dropping below 500 restarts the count at x1
+- Omake, outside Kakusei: gold appears the moment a bullet is cancelled
+- Omake: Kakusei keeps its popups, with no readout or x500; the count restarts at x1 when it ends
+- The x100 and x500 glyphs are built from your own sprite ROMs, so two of them are patched too
 - Omake: gold counter goes up to 9999 (was 1000)
 - Omake: switching Kakusei off no longer takes extra gems
 - Omake: mid-bosses now fire the fan of four too (main bosses unchanged)
