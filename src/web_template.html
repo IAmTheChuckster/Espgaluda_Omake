@@ -151,6 +151,36 @@ function patchProg(raw) {
   }
   return out;
 }
+// New x100 and x500 glyphs, composed from the sprite ROMs (same as add_glyphs in patch.py)
+function addGlyphs(roms) {
+  const MASK = "cave_b04801w064.u1", LO = "cave_a04801w064.u7", HI = "cave_a04802w064.u8";
+  const half = roms[LO].length, mask = roms[MASK].slice(), col = new Uint8Array(half * 2);
+  col.set(roms[LO]); col.set(roms[HI], half);
+  const word = (d, i) => d[2 * i] | (d[2 * i + 1] << 8);
+  const put = (d, i, v) => { d[2 * i] = v & 255; d[2 * i + 1] = (v >> 8) & 255; };
+  for (const [src, keep, zero, tile, at] of C.GLYPHS) {
+    let pos = ((word(mask, src + 1) * 65536 + word(mask, src)) >>> 2) * 3, rows = [];
+    for (let y = 0; y < 24; y++) {
+      const row = [];
+      for (let x = 0; x < 16; x++) {
+        if ((word(mask, src + 2 + y) >> x) & 1) row.push(null);
+        else { row.push((word(col, Math.floor(pos / 3)) >> (5 * (pos % 3))) & 31); pos++; }
+      }
+      rows.push(row);
+    }
+    rows = rows.slice(0, keep).concat(rows.slice(zero, zero + 8));
+    while (rows.length < 32) rows.push(Array(16).fill(null));
+    put(mask, tile, (at << 2) & 0xffff);
+    put(mask, tile + 1, at >> 14);
+    const pixels = [];
+    rows.forEach((row, y) => {
+      put(mask, tile + 2 + y, row.reduce((a, p, x) => a | (p === null ? 1 << x : 0), 0));
+      pixels.push(...row.filter((p) => p !== null));
+    });
+    for (let i = 0; i < pixels.length; i += 3) put(col, at + i / 3, pixels.slice(i, i + 3).reduce((a, p, k) => a | (p << (5 * k)), 0));
+  }
+  return { [MASK]: mask, [LO]: col.slice(0, half), [HI]: col.slice(half) };
+}
 // Stored (uncompressed) zip with a fixed timestamp, same bytes as patch.py
 function writeZip(parts) {
   const le = (...f) => { const a = []; for (const [n, s] of f) for (let i = 0; i < s; i++) a.push((n >>> (8 * i)) & 255); return new Uint8Array(a); };
@@ -175,6 +205,12 @@ async function build(bytes, report = () => {}) {
     const made = out === C.PROG ? patchProg(data) : data;
     if (out === C.PROG && crc32(made).toString(16).padStart(8, "0") !== C.PROGCRC) throw new Error("patched program CRC does not match this build");
     parts.push([out, made]);
+  }
+  const glyphs = addGlyphs(Object.fromEntries(parts));
+  for (const part of parts) {
+    if (glyphs[part[0]]) part[1] = glyphs[part[0]];
+    const want = C.GLYPHCRC[part[0]];
+    if (want && crc32(part[1]).toString(16).padStart(8, "0") !== want) throw new Error("patched sprite CRC does not match this build");
   }
   return writeZip(parts);
 }

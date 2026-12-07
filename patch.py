@@ -12,7 +12,7 @@ ROOT = HERE.parent if HERE.name == "src" else HERE
 MRA = ROOT / "mister" / "Espgaluda Omake.mra"
 SOURCE = ROOT / "roms" / "espgal.zip"
 OUTPUT = ROOT / "work" / "espgalomake.zip"
-BUILD = 10
+BUILD = 11
 PROG = "omake.u38"             # patched program ROM
 MAME_PROG = "espgaluda_v100.u38"  # the name MAME needs
 MAME_OUTPUT = ROOT / "work" / "mame" / "espgal.zip"
@@ -75,6 +75,13 @@ CODE = [
     (0x16F99C, "4eb90017d72a", "4eb9001aec38"),
     # Kill-credit routine jumps to it first
     (0x178140, "2f0008010004", "4ef9001aec00"),
+    # Build 11 (Omake): one xNN readout under the gold counter instead of per-bullet popups; x500 at 500 gems
+    (0x1AEAC0, "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000", "4eb90017fcb80c794f520081f0006700008248e7f8c041f90081f0104a2e004d670258484a6800026762536800023010675c0c4001f4660c243c003f0030363c022060260c400064650c243c003f0000363c022060145340c0fc000a43f900170212d2c024113629000822064a2e004d66080681f800000060060681f800b000383c00174eb9001168b4600242504cdf031f226e00564ef90017fc48"),
+    (0x1AEB9C, "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000", "0c794f520081f00067000040206e003c0c6801f4006e650c3d7c07d00028303c01f4600c7000302e002680fc000a524041f90081f0100cae0080ef36003c660258483080317c00030002302e002641f9001702124ef9001700e4"),
+    (0x1AE9C0, "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000", "0c794f520081f000671e2f0841f90081f0100cae0080ef36003c66025848317c00030002205f4e7543ee000220194ef9001701f4"),
+    (0x17FC42, "6174226e0056", "4ef9001aeac0"),
+    (0x1700DA, "302e002641fa01324e71", "4ef9001aeb9c4e714e71"),
+    (0x1701EE, "43ee00022019", "4ef9001ae9c0"),
 ]
 # Original lines, needed to turn old encrypted bytes into new ones
 OLD = [
@@ -107,6 +114,41 @@ def patch_prog(raw, date):
     return bytes(out)
 
 
+# New glyphs, composed from the user's own sprite ROMs: (source tile, rows kept, row the last "0"
+# is taken from, new mask word address, new colour word address). Rows run along the text.
+GLYPHS = [(0x34D8, 23, 15, 0x3F0000, 0x7F8000), (0x3938, 24, 16, 0x3F0030, 0x7F8100)]
+MASK, COL_LO, COL_HI = "cave_b04801w064.u1", "cave_a04801w064.u7", "cave_a04802w064.u8"
+
+
+def add_glyphs(roms):
+    mask, col = bytearray(roms[MASK]), bytearray(roms[COL_LO] + roms[COL_HI])
+    word = lambda d, i: d[2 * i] | d[2 * i + 1] << 8
+    def put(d, i, v):
+        d[2 * i], d[2 * i + 1] = v & 255, v >> 8
+    for src, keep, zero, tile, at in GLYPHS:
+        pos = ((word(mask, src + 1) << 16 | word(mask, src)) >> 2) * 3
+        rows = []
+        for y in range(24):
+            row = []
+            for x in range(16):
+                opaque = not word(mask, src + 2 + y) >> x & 1
+                row.append(word(col, pos // 3) >> 5 * (pos % 3) & 31 if opaque else None)
+                pos += opaque
+            rows.append(row)
+        rows = rows[:keep] + rows[zero:zero + 8]
+        rows += [[None] * 16] * (32 - len(rows))
+        put(mask, tile, at << 2 & 0xFFFF)
+        put(mask, tile + 1, at >> 14)
+        pixels = []
+        for y, row in enumerate(rows):
+            put(mask, tile + 2 + y, sum(1 << x for x in range(16) if row[x] is None))
+            pixels += [p for p in row if p is not None]
+        for i in range(0, len(pixels), 3):
+            put(col, at + i // 3, sum(p << 5 * k for k, p in enumerate(pixels[i:i + 3])))
+    half = len(roms[COL_LO])
+    return {MASK: bytes(mask), COL_LO: bytes(col[:half]), COL_HI: bytes(col[half:])}
+
+
 def mra_date():
     return re.search(r"<name>[^<]*?(\d{4}\.\d\d\.\d\d) B\d*\)</name>", MRA.read_text()).group(1)
 
@@ -119,18 +161,22 @@ def read_parts(date):
             if len(data) != size or "%08x" % zlib.crc32(data) != crc:
                 raise SystemExit(f"{src}: wrong size or CRC")
             parts.append((out, patch_prog(data, date.replace(".", "/")) if out == PROG else data))
-    return parts
+    glyphs = add_glyphs(dict(parts))
+    return [(name, glyphs.get(name, data)) for name, data in parts]
 
 
 def write_web():
     date = datetime.date.today().strftime("%Y.%m.%d")
-    crc = "%08x" % zlib.crc32(dict(read_parts(date))[PROG])
+    made = dict(read_parts(date))
+    crc = "%08x" % zlib.crc32(made[PROG])
     mra = MRA.read_text()
     mra = re.sub(r"\d{4}\.\d\d\.\d\d B\d*\)</name>", f"{date} B{BUILD})</name>", mra)
     mra = re.sub(rf'(name=")(?:{re.escape(PROG)}|{re.escape(MAME_PROG)})(" crc=")[0-9a-f]{{8}}', rf"\g<1>{PROG}\g<2>{crc}", mra)
+    for name in (MASK, COL_HI):
+        mra = re.sub(rf'(name="{re.escape(name)}" crc=")[0-9a-f]{{8}}', rf"\g<1>{zlib.crc32(made[name]):08x}", mra)
     MRA.write_text(mra, newline="\n")
     config = dict(BUILD=BUILD, TEXT_AT=TEXT_AT, STRIDE=STRIDE, WIDTH=WIDTH, PROG=PROG,
-                  LINES=LINES, OLD=OLD, CODE=CODE, FILES=FILES, PROGCRC=crc, DATE=date, MRA=mra)
+                  LINES=LINES, OLD=OLD, CODE=CODE, FILES=FILES, PROGCRC=crc, GLYPHS=GLYPHS, GLYPHCRC={n: "%08x" % zlib.crc32(made[n]) for n in (MASK, COL_HI)}, DATE=date, MRA=mra)
     page = (ROOT / "src" / "web_template.html").read_text(encoding="utf-8")
     (ROOT / "index.html").write_text(page.replace("/*CONFIG*/", "const C = " + json.dumps(config) + ";"), newline="\n")
 

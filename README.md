@@ -11,6 +11,8 @@ I did all the testing and planning.
 
 ## Change Notes
 
+- Omake: the per-bullet xNN popups are gone; one readout under the gold counter shows the current value, with x100 the same size as the rest
+- Omake: while the green gem counter is full (500), each cancelled bullet is worth x500
 - Omake: gold counter goes up to 9999 (was 1000)
 - Omake: switching Kakusei off no longer takes extra gems
 - Omake: mid-bosses now fire the fan of four too (main bosses unchanged)

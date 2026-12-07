@@ -1,5 +1,5 @@
 <misterromdescription>
-	<name>Espgaluda Omake(2026.12.04 B10)</name>
+	<name>Espgaluda Omake(2026.12.07 B11)</name>
 	<setname>espgalomake</setname>
 	<rbf>IGSPGM</rbf>
 	<rotation>vertical (ccw)</rotation>
@@ -33,7 +33,7 @@
 
 		<!-- CART PROG (68k, encrypted; decrypted in RTL) -->
 		<part>03 00200000 00000000</part>
-		<part name="omake.u38" crc="5ab84fae"/>
+		<part name="omake.u38" crc="7076d975"/>
 
 		<!-- CART TILE -->
 		<part>04 00800000 00180000</part>
@@ -46,11 +46,11 @@
 		<!-- A ROM (sprite colour) -->
 		<part>06 01000000 00000000</part>
 		<part name="cave_a04801w064.u7" crc="26dd4932"/>
-		<part name="cave_a04802w064.u8" crc="0e6bf7a9"/>
+		<part name="cave_a04802w064.u8" crc="136522da"/>
 
 		<!-- B ROM (sprite mask) -->
 		<part>07 00800000 00000000</part>
-		<part name="cave_b04801w064.u1" crc="98dce13a"/>
+		<part name="cave_b04801w064.u1" crc="c9510c23"/>
 
 		<!-- IGS027A INTERNAL ARM ROM (region 09): RetroHQ recreation -->
 		<part>09 00004000 00000000</part>
