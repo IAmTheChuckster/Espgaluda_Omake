@@ -30,7 +30,7 @@ I did all the testing and planning.
 
 ## Patching the game
 
-Open the **[Web Patcher](https://iamthechuckster.github.io/Espgaluda_Omake/)** (`index.html`) and choose your `espgal.zip`, or put it in `roms/` and run `python patch.py` (output: `work/espgalomake.zip`). Both produce identical bytes.
+Open the **[Web Patcher](https://iamthechuckster.github.io/Espgaluda_Omake/)** (`index.html`) and choose your `espgal.zip`, or put it in `roms/` and run `python patch.py` (output: `work/espgalomake.zip`). Both produce a compressed zip with identical ROM files inside.
 
 ## Testing
 

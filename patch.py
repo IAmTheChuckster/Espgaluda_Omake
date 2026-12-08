@@ -192,14 +192,14 @@ if __name__ == "__main__":
         write_web()
     parts = read_parts(mra_date())
     MAME_OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(MAME_OUTPUT, "w", zipfile.ZIP_STORED) as z:
+    with zipfile.ZipFile(MAME_OUTPUT, "w", zipfile.ZIP_DEFLATED) as z:
         for name, data in parts:
             z.writestr(MAME_PROG if name == PROG else name, data)
-    with zipfile.ZipFile(OUTPUT, "w", zipfile.ZIP_STORED) as z:
+    with zipfile.ZipFile(OUTPUT, "w") as z:
         for name, data in parts:
             info = zipfile.ZipInfo(name, (1996, 12, 24, 23, 32, 0))
             info.create_system, info.external_attr = 0, 0o600 << 16
-            z.writestr(info, data)
+            z.writestr(info, data, zipfile.ZIP_DEFLATED)
             print(f"{name:24} {zlib.crc32(data):08x}")
     print("wrote", OUTPUT)
     print("wrote", MAME_OUTPUT, "(for MAME testing)")

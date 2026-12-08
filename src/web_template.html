@@ -181,17 +181,20 @@ function addGlyphs(roms) {
   }
   return { [MASK]: mask, [LO]: col.slice(0, half), [HI]: col.slice(half) };
 }
-// Stored (uncompressed) zip with a fixed timestamp, same bytes as patch.py
-function writeZip(parts) {
+// Deflated zip with a fixed timestamp, same contents as patch.py
+async function deflate(data) {
+  return new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer());
+}
+async function writeZip(parts) {
   const le = (...f) => { const a = []; for (const [n, s] of f) for (let i = 0; i < s; i++) a.push((n >>> (8 * i)) & 255); return new Uint8Array(a); };
   const body = [], dir = []; let off = 0, dlen = 0;
   const time = (23 << 11) | (32 << 5), date = (16 << 9) | (12 << 5) | 24;
   for (const [name, data] of parts) {
-    const nm = enc.encode(name), c = crc32(data);
-    const common = [[20, 2], [0, 2], [0, 2], [time, 2], [date, 2], [c, 4], [data.length, 4], [data.length, 4], [nm.length, 2], [0, 2]];
-    body.push(le([0x04034b50, 4], ...common), nm, data);
+    const nm = enc.encode(name), c = crc32(data), packed = await deflate(data);
+    const common = [[20, 2], [0, 2], [8, 2], [time, 2], [date, 2], [c, 4], [packed.length, 4], [data.length, 4], [nm.length, 2], [0, 2]];
+    body.push(le([0x04034b50, 4], ...common), nm, packed);
     dir.push(le([0x02014b50, 4], [20, 2], ...common, [0, 2], [0, 2], [0, 2], [0x01800000, 4], [off, 4]), nm);
-    off += 30 + nm.length + data.length; dlen += 46 + nm.length;
+    off += 30 + nm.length + packed.length; dlen += 46 + nm.length;
   }
   return new Blob([...body, ...dir, le([0x06054b50, 4], [0, 2], [0, 2], [parts.length, 2], [parts.length, 2], [dlen, 4], [off, 4], [0, 2])]);
 }
